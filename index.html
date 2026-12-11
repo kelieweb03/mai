@@ -158,6 +158,10 @@
       position: absolute; top: 10px; left: 10px; background: rgba(35, 30, 51, 0.72);
       color: var(--blanco); font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; pointer-events: none;
     }
+    .card-gallery-count {
+      position: absolute; bottom: 8px; right: 8px; background: rgba(35, 30, 51, 0.72);
+      color: var(--blanco); font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; pointer-events: none;
+    }
     .card-body { padding: 13px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
     .card-title { font-size: 14.5px; font-weight: 800; line-height: 1.3; }
     .card-var { font-size: 12px; color: var(--texto-suave); min-height: 16px; }
@@ -186,6 +190,20 @@
       background: #FFFFFF; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--texto-suave);
     }
     .color-builder-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .gallery-builder-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .gallery-builder-card {
+      position: relative; width: 78px; background: #FAF9FC; border: 1.5px solid var(--borde);
+      border-radius: 10px; padding: 4px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .gallery-builder-card.editing { border-color: var(--acento); box-shadow: 0 2px 8px rgba(43, 29, 23, 0.2); }
+    .gallery-builder-card img { width: 68px; height: 84px; object-fit: contain; border-radius: 6px; background: #FFFFFF; cursor: pointer; }
+    .gallery-builder-btns { display: flex; gap: 3px; width: 100%; justify-content: center; }
+    .gallery-builder-btns button {
+      border: 1px solid var(--borde); background: #FFFFFF; color: var(--texto);
+      border-radius: 5px; font-size: 10px; font-weight: 800; padding: 2px 5px; cursor: pointer;
+    }
+    .gallery-builder-btns .btn-g-del { color: var(--peligro); border-color: #F5C2CE; background: #FDECEF; }
 
     .price-box { margin-top: auto; padding-top: 8px; }
     .price-usd { font-size: 17px; font-weight: 800; color: var(--acento); }
@@ -216,6 +234,10 @@
     }
     .mode-pill-btn.active { background: var(--acento); color: var(--blanco); border-color: var(--acento); }
 
+    .li-target-badge {
+      width: 100%; text-align: center; font-size: 11.5px; font-weight: 800; color: var(--acento);
+      background: #F6F1EE; border: 1px solid var(--borde); border-radius: 8px; padding: 4px 8px;
+    }
     .li-viewport-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .li-viewport {
       width: 100%; max-width: 245px; aspect-ratio: 3 / 4; background: #FFFFFF; border-radius: 14px;
@@ -332,9 +354,51 @@
     .lightbox-box { max-width: 560px; text-align: center; }
     .lightbox-img-wrap {
       width: 100%; background: #FAF8FC; border-radius: 14px; overflow: hidden;
-      margin-bottom: 14px; border: 1px solid var(--borde); display: flex; justify-content: center;
+      margin-bottom: 10px; border: 1px solid var(--borde);
+      position: relative;
     }
-    .lightbox-img-wrap img { width: 100%; max-height: 72vh; object-fit: contain; display: block; }
+    .lb-track {
+      display: flex; gap: 0; width: 100%;
+      overflow-x: auto; scroll-snap-type: x mandatory;
+      scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .lb-track::-webkit-scrollbar { display: none; }
+    .lb-slide {
+      flex: 0 0 100%; width: 100%;
+      scroll-snap-align: center; scroll-snap-stop: always;
+      display: flex; align-items: center; justify-content: center;
+      background: #FAF8FC;
+    }
+    .lb-slide img {
+      width: 100%; max-height: 62vh; object-fit: contain; display: block;
+      user-select: none; -webkit-user-drag: none;
+    }
+    .lb-counter {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(35, 30, 51, 0.72); color: #FFFFFF;
+      font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      display: none; z-index: 2; pointer-events: none;
+    }
+    .lb-nav-btn {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: rgba(35, 30, 51, 0.55); color: #FFFFFF; font-size: 20px; font-weight: 800;
+      cursor: pointer; display: none; align-items: center; justify-content: center; z-index: 2;
+    }
+    .lb-nav-btn:hover { background: var(--acento); }
+    .lb-nav-prev { left: 8px; }
+    .lb-nav-next { right: 8px; }
+    .lb-dots-row {
+      display: none; align-items: center; justify-content: center; gap: 7px;
+      padding: 4px 0 12px;
+    }
+    .lb-dot {
+      width: 8px; height: 8px; border-radius: 999px; border: none; padding: 0;
+      background: #D6CEE3; cursor: pointer; transition: all 0.18s ease;
+    }
+    .lb-dot.active { width: 20px; background: var(--acento); }
+
     .modal-head {
       display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--borde); gap: 10px; text-align: left;
@@ -652,7 +716,13 @@
         </div>
         <button class="btn btn-soft" type="button" onclick="cerrarModal('modalLightbox')">✕</button>
       </div>
-      <div class="lightbox-img-wrap"><img id="lbImg" src="" alt="" /></div>
+      <div class="lightbox-img-wrap">
+        <span class="lb-counter" id="lbCounter"></span>
+        <button type="button" class="lb-nav-btn lb-nav-prev" id="lbBtnPrev" onclick="moverGaleriaLightbox(-1)" aria-label="Foto anterior">‹</button>
+        <div class="lb-track" id="lbTrack"></div>
+        <button type="button" class="lb-nav-btn lb-nav-next" id="lbBtnNext" onclick="moverGaleriaLightbox(1)" aria-label="Foto siguiente">›</button>
+      </div>
+      <div class="lb-dots-row" id="lbDotsRow"></div>
       <div id="lbVariantesBox" style="margin-bottom: 12px; text-align: left; display: none;">
         <div style="font-size: 12px; font-weight: 800; color: var(--texto-suave); margin-bottom: 5px;">Selecciona un color / opción para agregar al carrito *:</div>
         <div class="var-chips-wrap" id="lbVariantesChips"></div>
@@ -952,9 +1022,20 @@
               <div class="field" style="grid-column: 1 / -1;">
                 <label>Foto Principal del Producto (Subir nueva o pegar URL existente)</label>
                 <input type="file" id="prodFotoFile" accept="image/*" onchange="subirFotoProducto(this)" />
-                <input type="text" id="prodImagenUrl" placeholder="URL de imagen principal" style="margin-top: 6px;" oninput="cargarImagenEnEditorLinkedIn(this.value, true)" />
+                <input type="text" id="prodImagenUrl" placeholder="URL de imagen principal" style="margin-top: 6px;" oninput="seleccionarFotoPrincipalEnEditor(this.value)" />
                 <input type="hidden" id="prodImagenUrl2" value="" />
                 <input type="hidden" id="prodImagenUrl3" value="" />
+              </div>
+
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>Galería de Fotos Adicionales del Producto (toca cualquier miniatura para recortarla individualmente)</label>
+                <div class="color-builder-box">
+                  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <input type="file" id="prodGaleriaFiles" accept="image/*" multiple style="flex:1; padding:6px; font-size:12px;" onchange="subirFotosGaleriaAdmin(this)" />
+                    <span style="font-size:11px; color:var(--texto-suave);">Puedes seleccionar varias fotos a la vez</span>
+                  </div>
+                  <div class="gallery-builder-grid" id="listaGaleriaConstructor"></div>
+                </div>
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px;">
@@ -973,6 +1054,7 @@
             </div>
 
             <div class="li-viewport-wrap" id="panelLiCropper">
+              <div class="li-target-badge" id="liTargetLabel">Editando: Foto Principal</div>
               <div class="li-viewport" id="liCropViewport">
                 <div class="li-empty-state" id="liEmptyPlaceholder">
                   <span style="font-size: 22px;">🖼️</span>
@@ -1219,7 +1301,7 @@
     </div>
   </div>
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwnfokp_XzN6Opht5lq5s-OcQnWrA3vMxsrer5LXSeXi2lhxs0OOat7bPsTtd0xOiqV/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwZQiLTjP4bOAzbsfM7mLmxPCTYbs6AdUs2Yb4K4m1jL5s-nymBpeMvdPHJNwOXoto/exec";
 
     const DEFAULT_WHATSAPP = "584123868391";
     const DEFAULT_INSTAGRAM = "https://www.instagram.com/kelie_beautyve/";
@@ -1291,7 +1373,11 @@
       adminPin: "",
       ultimoPedidoGuardado: null,
       coloresConstructor: [],
-      editandoColorIndex: -1
+      editandoColorIndex: -1,
+      galeriaConstructor: [],
+      lightboxGaleria: [],
+      lightboxIdx: 0,
+      cropTarget: { type: "main", index: -1 }
     };
 
     let liCropState = {
@@ -1788,15 +1874,23 @@
           if (cleanKey && url) map[cleanKey] = url;
         });
       }
-      const variantes = obtenerVariantesDeProducto(prod);
-      const extraImgs = [prod.imagen_url2, prod.imagen_url3].map(u => String(u || "").trim()).filter(Boolean);
-      variantes.forEach((v, idx) => {
-        const key = normalizarTexto(v);
-        if (!map[key] && extraImgs[idx]) {
-          map[key] = extraImgs[idx];
-        }
-      });
       return map;
+    }
+
+    function obtenerGaleriaDeProducto(prod) {
+      if (!prod) return [];
+      const out = [];
+      const addUnique = (u) => {
+        const clean = String(u || "").trim();
+        if (clean && !out.includes(clean)) out.push(clean);
+      };
+      addUnique(prod.imagen_url);
+      if (Array.isArray(prod.galeria)) {
+        prod.galeria.forEach(addUnique);
+      }
+      addUnique(prod.imagen_url2);
+      addUnique(prod.imagen_url3);
+      return out;
     }
 
     function obtenerImagenParaVariante(prod, variante) {
@@ -1843,6 +1937,126 @@
       if (t.includes("morado") || t.includes("lila") || t.includes("violeta") || t.includes("uva")) return "#8A56C9";
       if (t.includes("dorado") || t.includes("gold")) return "#D4A42A";
       return null;
+    }
+
+    function actualizarEtiquetaTargetRecorte() {
+      const lbl = document.getElementById("liTargetLabel");
+      if (!lbl) return;
+      const t = state.cropTarget || { type: "main", index: -1 };
+      if (t.type === "gallery" && t.index >= 0) {
+        lbl.textContent = `Editando: Foto de Galería #${t.index + 2}`;
+      } else if (t.type === "color" && t.index >= 0 && state.coloresConstructor[t.index]) {
+        lbl.textContent = `Editando: Color "${limpiarSimboloAmpersand(state.coloresConstructor[t.index].nombre)}"`;
+      } else {
+        lbl.textContent = "Editando: Foto Principal";
+      }
+    }
+
+    function seleccionarFotoPrincipalEnEditor(url) {
+      state.cropTarget = { type: "main", index: -1 };
+      actualizarEtiquetaTargetRecorte();
+      renderGaleriaConstructor();
+      cargarImagenEnEditorLinkedIn(url, true);
+    }
+
+    function renderGaleriaConstructor() {
+      const grid = document.getElementById("listaGaleriaConstructor");
+      if (!grid) return;
+      const arr = Array.isArray(state.galeriaConstructor) ? state.galeriaConstructor : [];
+
+      if (!arr.length) {
+        grid.innerHTML = `<div style="font-size:12px; color:var(--texto-suave);">Sin fotos adicionales aún. Selecciona una o varias imágenes arriba para agregarlas a la galería del producto.</div>`;
+        return;
+      }
+
+      grid.innerHTML = arr.map((url, idx) => {
+        const isEditing = state.cropTarget && state.cropTarget.type === "gallery" && state.cropTarget.index === idx;
+        return `
+        <div class="gallery-builder-card ${isEditing ? "editing" : ""}">
+          <img src="${escapeHtml(url)}" alt="Foto ${idx + 2}" title="Clic para recortar y encuadrar esta foto" onclick="usarFotoGaleriaEnEditor(${idx})" />
+          <div class="gallery-builder-btns">
+            <button type="button" title="Mover izquierda" onclick="moverFotoGaleriaAdmin(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>←</button>
+            <button type="button" title="Mover derecha" onclick="moverFotoGaleriaAdmin(${idx}, 1)" ${idx === arr.length - 1 ? "disabled" : ""}>→</button>
+            <button type="button" class="btn-g-del" title="Quitar foto" onclick="eliminarFotoGaleriaAdmin(${idx})">✕</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    async function subirFotosGaleriaAdmin(inputEl) {
+      const files = Array.from((inputEl && inputEl.files) || []);
+      if (!files.length) return;
+      const msg = document.getElementById("msgAdminProd");
+      inputEl.disabled = true;
+
+      try {
+        let lastIdx = -1;
+        for (let i = 0; i < files.length; i++) {
+          if (msg) {
+            msg.className = "status-msg ok";
+            msg.textContent = `Subiendo foto adicional ${i + 1} de ${files.length} a Google Drive...`;
+          }
+          const url = await subirImagenBase64ADrive(files[i]);
+          if (url && !state.galeriaConstructor.includes(url)) {
+            state.galeriaConstructor.push(url);
+            lastIdx = state.galeriaConstructor.length - 1;
+            renderGaleriaConstructor();
+          }
+        }
+        if (lastIdx >= 0) {
+          usarFotoGaleriaEnEditor(lastIdx);
+        }
+        if (msg) {
+          msg.className = "status-msg ok";
+          msg.textContent = `${files.length} foto(s) agregada(s) a la galería. Puedes tocar cada miniatura para recortarla individualmente y luego pulsar 'Guardar Producto'.`;
+        }
+      } catch (err) {
+        if (msg) {
+          msg.className = "status-msg err";
+          msg.textContent = "Error subiendo galería: " + err.message;
+        }
+      } finally {
+        inputEl.value = "";
+        inputEl.disabled = false;
+      }
+    }
+
+    function moverFotoGaleriaAdmin(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= state.galeriaConstructor.length) return;
+      const tmp = state.galeriaConstructor[idx];
+      state.galeriaConstructor[idx] = state.galeriaConstructor[target];
+      state.galeriaConstructor[target] = tmp;
+
+      if (state.cropTarget.type === "gallery") {
+        if (state.cropTarget.index === idx) state.cropTarget.index = target;
+        else if (state.cropTarget.index === target) state.cropTarget.index = idx;
+        actualizarEtiquetaTargetRecorte();
+      }
+      renderGaleriaConstructor();
+    }
+
+    function eliminarFotoGaleriaAdmin(idx) {
+      state.galeriaConstructor.splice(idx, 1);
+      if (state.cropTarget.type === "gallery") {
+        if (state.cropTarget.index === idx) {
+          seleccionarFotoPrincipalEnEditor(document.getElementById("prodImagenUrl").value.trim());
+          return;
+        } else if (state.cropTarget.index > idx) {
+          state.cropTarget.index -= 1;
+          actualizarEtiquetaTargetRecorte();
+        }
+      }
+      renderGaleriaConstructor();
+    }
+
+    function usarFotoGaleriaEnEditor(idx) {
+      const url = state.galeriaConstructor[idx];
+      if (!url) return;
+      state.cropTarget = { type: "gallery", index: idx };
+      actualizarEtiquetaTargetRecorte();
+      renderGaleriaConstructor();
+      cargarImagenEnEditorLinkedIn(url, true);
     }
 
     function renderColoresConstructor() {
@@ -1921,8 +2135,10 @@
       }
 
       const entry = { nombre, foto: fotoUrl };
+      let idxFinal = -1;
       if (state.editandoColorIndex >= 0 && state.editandoColorIndex < state.coloresConstructor.length) {
         state.coloresConstructor[state.editandoColorIndex] = entry;
+        idxFinal = state.editandoColorIndex;
         state.editandoColorIndex = -1;
         if (btn) btn.textContent = "+ Agregar";
       } else {
@@ -1932,8 +2148,10 @@
             nombre,
             foto: fotoUrl || state.coloresConstructor[idxExist].foto || ""
           };
+          idxFinal = idxExist;
         } else {
           state.coloresConstructor.push(entry);
+          idxFinal = state.coloresConstructor.length - 1;
         }
       }
 
@@ -1944,7 +2162,9 @@
       const imgMain = document.getElementById("prodImagenUrl");
       if (fotoUrl && imgMain && !imgMain.value.trim()) {
         imgMain.value = fotoUrl;
-        cargarImagenEnEditorLinkedIn(fotoUrl, true);
+        seleccionarFotoPrincipalEnEditor(fotoUrl);
+      } else if (fotoUrl && idxFinal >= 0) {
+        usarFotoColorEnEditor(idxFinal);
       }
       if (msgEl) msgEl.className = "status-msg";
     }
@@ -1960,12 +2180,15 @@
         inputNombre.focus();
       }
       if (btn) btn.textContent = "Guardar Color";
-      if (item.foto) cargarImagenEnEditorLinkedIn(item.foto, true);
+      if (item.foto) usarFotoColorEnEditor(idx);
     }
 
     function usarFotoColorEnEditor(idx) {
       const item = state.coloresConstructor[idx];
       if (!item || !item.foto) return;
+      state.cropTarget = { type: "color", index: idx };
+      actualizarEtiquetaTargetRecorte();
+      renderGaleriaConstructor();
       cargarImagenEnEditorLinkedIn(item.foto, true);
     }
 
@@ -1975,6 +2198,14 @@
         state.editandoColorIndex = -1;
         const btn = document.getElementById("btnAgregarColorFoto");
         if (btn) btn.textContent = "+ Agregar";
+      }
+      if (state.cropTarget.type === "color") {
+        if (state.cropTarget.index === idx) {
+          seleccionarFotoPrincipalEnEditor(document.getElementById("prodImagenUrl").value.trim());
+        } else if (state.cropTarget.index > idx) {
+          state.cropTarget.index -= 1;
+          actualizarEtiquetaTargetRecorte();
+        }
       }
       renderColoresConstructor();
     }
@@ -2610,7 +2841,8 @@
       grid.innerHTML = filtrados.map(p => {
         const variantes = obtenerVariantesDeProducto(p);
         const tieneColores = variantes.length > 0;
-        const imgUrl = String(p.imagen_url || "").trim();
+        const galeria = obtenerGaleriaDeProducto(p);
+        const imgUrl = galeria[0] || "";
         const stockTotal = Number(p.stock) || 0;
         const dispCount = contarVariantesDisponibles(p);
         const agotadoTotal = stockTotal <= 0 || dispCount === 0;
@@ -2638,6 +2870,7 @@
                   ? `<img id="card-img-${escapeHtml(p.id)}" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(limpiarSimboloAmpersand(p.nombre))}" loading="lazy" />`
                   : `<span style="color: var(--texto-suave); font-size: 12px;">Sin imagen</span>`}
                 <span class="card-badge">${escapeHtml(limpiarSimboloAmpersand(p.categoria || "Catálogo"))}</span>
+                ${galeria.length > 1 ? `<span class="card-gallery-count">📷 ${galeria.length}</span>` : ""}
               </div>
               <div class="card-body">
                 <div class="card-title" style="cursor:pointer;" onclick="abrirLightboxProducto('${escapeHtml(p.id)}')">${escapeHtml(limpiarSimboloAmpersand(p.nombre))}</div>
@@ -2661,6 +2894,115 @@
       }).join("");
     }
 
+    function actualizarIndicadoresLightbox() {
+      const counterEl = document.getElementById("lbCounter");
+      const dotsRow = document.getElementById("lbDotsRow");
+      const fotos = Array.isArray(state.lightboxGaleria) ? state.lightboxGaleria : [];
+      const tieneVarias = fotos.length > 1;
+
+      if (counterEl) {
+        if (tieneVarias) {
+          counterEl.textContent = `${state.lightboxIdx + 1} / ${fotos.length}`;
+          counterEl.style.display = "inline-block";
+        } else {
+          counterEl.style.display = "none";
+        }
+      }
+
+      if (dotsRow) {
+        if (tieneVarias) {
+          dotsRow.style.display = "flex";
+          dotsRow.innerHTML = fotos.map((_, idx) =>
+            `<button type="button" class="lb-dot ${idx === state.lightboxIdx ? "active" : ""}" aria-label="Ver foto ${idx + 1}" onclick="seleccionarFotoGaleriaLightbox(${idx})"></button>`
+          ).join("");
+        } else {
+          dotsRow.style.display = "none";
+          dotsRow.innerHTML = "";
+        }
+      }
+    }
+
+    function renderGaleriaLightbox(urlForzada) {
+      const track = document.getElementById("lbTrack");
+      const btnPrev = document.getElementById("lbBtnPrev");
+      const btnNext = document.getElementById("lbBtnNext");
+      const altTxt = document.getElementById("lbTitulo") ? document.getElementById("lbTitulo").textContent : "";
+
+      if (urlForzada) {
+        if (track) {
+          track.innerHTML = `<div class="lb-slide"><img src="${escapeHtml(urlForzada)}" alt="${escapeHtml(altTxt)}" /></div>`;
+          track.scrollTo({ left: 0, behavior: "instant" });
+        }
+        if (btnPrev) btnPrev.style.display = "none";
+        if (btnNext) btnNext.style.display = "none";
+        const counterEl = document.getElementById("lbCounter");
+        const dotsRow = document.getElementById("lbDotsRow");
+        if (counterEl) counterEl.style.display = "none";
+        if (dotsRow) dotsRow.style.display = "none";
+        return;
+      }
+
+      const fotos = Array.isArray(state.lightboxGaleria) ? state.lightboxGaleria : [];
+      const tieneVarias = fotos.length > 1;
+
+      if (track) {
+        track.innerHTML = fotos.length
+          ? fotos.map((u, idx) => `<div class="lb-slide"><img src="${escapeHtml(u)}" alt="${escapeHtml(altTxt)} ${idx + 1}" /></div>`).join("")
+          : `<div class="lb-slide" style="min-height:180px; color:var(--texto-suave); font-size:12px;">Sin imagen</div>`;
+
+        requestAnimationFrame(() => {
+          const w = track.clientWidth || 0;
+          track.scrollTo({ left: state.lightboxIdx * w, behavior: "instant" });
+        });
+      }
+
+      if (btnPrev) btnPrev.style.display = tieneVarias ? "flex" : "none";
+      if (btnNext) btnNext.style.display = tieneVarias ? "flex" : "none";
+      actualizarIndicadoresLightbox();
+    }
+
+    function moverGaleriaLightbox(delta) {
+      const len = state.lightboxGaleria.length;
+      if (len <= 1) return;
+      const nextIdx = (state.lightboxIdx + delta + len) % len;
+      seleccionarFotoGaleriaLightbox(nextIdx);
+    }
+
+    function seleccionarFotoGaleriaLightbox(idx) {
+      const track = document.getElementById("lbTrack");
+      if (idx < 0 || idx >= state.lightboxGaleria.length) return;
+      state.lightboxIdx = idx;
+      if (track) {
+        const w = track.clientWidth || 0;
+        track.scrollTo({ left: idx * w, behavior: "smooth" });
+      }
+      actualizarIndicadoresLightbox();
+    }
+
+    function initLightboxSwipe() {
+      const track = document.getElementById("lbTrack");
+      if (!track) return;
+      let scrollTimer = null;
+
+      track.addEventListener("scroll", () => {
+        if (!state.lightboxGaleria || state.lightboxGaleria.length <= 1) return;
+        const w = track.clientWidth || 1;
+        const idx = Math.round(track.scrollLeft / w);
+        if (idx !== state.lightboxIdx && idx >= 0 && idx < state.lightboxGaleria.length) {
+          state.lightboxIdx = idx;
+          actualizarIndicadoresLightbox();
+        }
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          const finalIdx = Math.round(track.scrollLeft / (track.clientWidth || 1));
+          if (finalIdx >= 0 && finalIdx < state.lightboxGaleria.length && finalIdx !== state.lightboxIdx) {
+            state.lightboxIdx = finalIdx;
+            actualizarIndicadoresLightbox();
+          }
+        }, 80);
+      }, { passive: true });
+    }
+
     function abrirLightboxProducto(prodId, mantenerSeleccion = false) {
       const p = state.productos.find(item => String(item.id) === String(prodId));
       if (!p) return;
@@ -2669,10 +3011,15 @@
       const tieneColores = variantes.length > 0;
       if (!mantenerSeleccion) {
         p._selectedVar = "";
+        state.lightboxIdx = 0;
       }
 
+      const galeria = obtenerGaleriaDeProducto(p);
+      state.lightboxGaleria = galeria;
+      if (state.lightboxIdx >= galeria.length) state.lightboxIdx = 0;
+
       const varActiva = tieneColores ? (p._selectedVar || "") : "";
-      const imgUrl = (varActiva ? obtenerImagenParaVariante(p, varActiva) : "") || String(p.imagen_url || "").trim();
+      const fotoColor = varActiva ? obtenerImagenParaVariante(p, varActiva) : "";
 
       const tasa = Number(state.config.tasa_bcv) || 937;
       const precioUsd = Number(p.precio_usd) || 0;
@@ -2686,15 +3033,17 @@
         varActiva ? `Color seleccionado: ${varActiva}` : ""
       ].filter(Boolean).join(" • ");
 
-      const lbImg = document.getElementById("lbImg");
-      if (imgUrl) {
-        lbImg.src = imgUrl;
-        lbImg.style.display = "block";
+      if (varActiva && fotoColor) {
+        const idxEnGal = galeria.indexOf(fotoColor);
+        if (idxEnGal >= 0) {
+          state.lightboxIdx = idxEnGal;
+          renderGaleriaLightbox();
+        } else {
+          renderGaleriaLightbox(fotoColor);
+        }
       } else {
-        lbImg.removeAttribute("src");
-        lbImg.style.display = "none";
+        renderGaleriaLightbox();
       }
-      lbImg.alt = limpiarSimboloAmpersand(p.nombre || "");
 
       document.getElementById("lbPrecioUsd").textContent = promoUsd > 0
         ? `${formatearUsd(precioUsd)} • Promo Divisas: ${formatearUsd(promoUsd)}`
@@ -3654,6 +4003,7 @@
       renderGestorCategoriasAdmin();
       renderSelectCategoriasAdmin();
       renderColoresConstructor();
+      renderGaleriaConstructor();
       filtrarAdminCatalogo();
       poblarMetodosPagoManual();
       poblarSelectProductosManual();
@@ -3771,6 +4121,8 @@
       if (tabId === "tabProductos") {
         renderGestorCategoriasAdmin();
         renderColoresConstructor();
+        renderGaleriaConstructor();
+        actualizarEtiquetaTargetRecorte();
         actualizarVistaPreviaTextos();
       }
       if (tabId === "tabPedidoManual") {
@@ -4324,13 +4676,26 @@
         const croppedFile = new File([blob], `recorte_${Date.now()}.jpg`, { type: "image/jpeg" });
         const driveUrl = await subirImagenBase64ADrive(croppedFile);
 
-        document.getElementById("prodImagenUrl").value = driveUrl;
+        const t = state.cropTarget || { type: "main", index: -1 };
+        let destinoTxt = "Foto Principal";
+        if (t.type === "gallery" && t.index >= 0 && t.index < state.galeriaConstructor.length) {
+          state.galeriaConstructor[t.index] = driveUrl;
+          renderGaleriaConstructor();
+          destinoTxt = `Foto de Galería #${t.index + 2}`;
+        } else if (t.type === "color" && t.index >= 0 && state.coloresConstructor[t.index]) {
+          state.coloresConstructor[t.index].foto = driveUrl;
+          renderColoresConstructor();
+          destinoTxt = `Color "${limpiarSimboloAmpersand(state.coloresConstructor[t.index].nombre)}"`;
+        } else {
+          document.getElementById("prodImagenUrl").value = driveUrl;
+        }
+
         cargarImagenEnEditorLinkedIn(driveUrl, true);
 
         if (statusTxt) statusTxt.textContent = "Guardado ✓";
         if (msg) {
           msg.className = "status-msg ok";
-          msg.textContent = "Recorte aplicado y subido a Google Drive. Pulsa 'Guardar Producto' para actualizar el catálogo.";
+          msg.textContent = `Recorte aplicado a ${destinoTxt} y subido a Google Drive. Pulsa 'Guardar Producto' para actualizar el catálogo.`;
         }
       } catch (err) {
         if (statusTxt) statusTxt.textContent = "";
@@ -4355,9 +4720,9 @@
       try {
         const url = await subirImagenBase64ADrive(file);
         document.getElementById("prodImagenUrl").value = url;
-        cargarImagenEnEditorLinkedIn(url, true);
+        seleccionarFotoPrincipalEnEditor(url);
         msg.className = "status-msg ok";
-        msg.textContent = "Foto subida a Google Drive. Ajusta el encuadre si deseas y pulsa 'Guardar Producto'.";
+        msg.textContent = "Foto principal subida a Google Drive. Ajusta el encuadre si deseas y pulsa 'Guardar Producto'.";
         if (statusTxt) statusTxt.textContent = "Subida ✓";
       } catch (err) {
         msg.className = "status-msg err";
@@ -4401,6 +4766,7 @@
         const stockAct = Number(p.stock) || 0;
         const activa = String(p.activo).toUpperCase() !== "FALSE";
         const variantes = obtenerVariantesDeProducto(p);
+        const galCount = obtenerGaleriaDeProducto(p).length;
         const agotadasList = Array.isArray(p.variantes_agotadas)
           ? p.variantes_agotadas.map(x => normalizarTexto(limpiarSimboloAmpersand(x)))
           : [];
@@ -4419,7 +4785,7 @@
             <td><b>${escapeHtml(p.id)}</b></td>
             <td>${escapeHtml(limpiarSimboloAmpersand(p.categoria || ""))}</td>
             <td>
-              <div><b>${escapeHtml(limpiarSimboloAmpersand(p.nombre))}</b> ${!activa ? '<span class="cat-badge-hidden">Oculto</span>' : ""}</div>
+              <div><b>${escapeHtml(limpiarSimboloAmpersand(p.nombre))}</b> ${!activa ? '<span class="cat-badge-hidden">Oculto</span>' : ""} ${galCount > 1 ? `<small style="color:var(--texto-suave);">(📷 ${galCount})</small>` : ""}</div>
               ${p.opciones ? `<small style="color:var(--texto-suave);">Colores: ${escapeHtml(limpiarSimboloAmpersand(p.opciones))}</small>` : ""}
               ${varAdminHtml}
             </td>
@@ -4528,16 +4894,27 @@
       if (btnAddColor) btnAddColor.textContent = "+ Agregar";
       renderColoresConstructor();
 
+      const imgMainUrl = String(p.imagen_url || "").trim();
+      const galExtras = [];
+      const addGal = (u) => {
+        const clean = String(u || "").trim();
+        if (clean && clean !== imgMainUrl && !galExtras.includes(clean)) galExtras.push(clean);
+      };
+      if (Array.isArray(p.galeria)) p.galeria.forEach(addGal);
+      addGal(p.imagen_url2);
+      addGal(p.imagen_url3);
+      state.galeriaConstructor = galExtras;
+
       document.getElementById("prodPrecioUsd").value = p.precio_usd;
       document.getElementById("prodPromoUsd").value = p.promo_divisas_usd || "";
       document.getElementById("prodCostoUsd").value = p.costo_unitario_usd !== undefined ? p.costo_unitario_usd : "";
       document.getElementById("prodCostoHint").textContent = `Costo actual: ${formatearUsd(p.costo_unitario_usd || 0)}. Si subes el stock, este costo se registra como nuevo lote.`;
       document.getElementById("prodStock").value = p.stock;
-      document.getElementById("prodImagenUrl").value = p.imagen_url || "";
+      document.getElementById("prodImagenUrl").value = imgMainUrl;
       document.getElementById("prodImagenUrl2").value = p.imagen_url2 || "";
       document.getElementById("prodImagenUrl3").value = p.imagen_url3 || "";
 
-      cargarImagenEnEditorLinkedIn(p.imagen_url || "", true);
+      seleccionarFotoPrincipalEnEditor(imgMainUrl);
       actualizarVistaPreviaTextos();
 
       const editorEl = document.getElementById("prodEditorSection");
@@ -4559,6 +4936,10 @@
       if (inpColorFile) inpColorFile.value = "";
       renderColoresConstructor();
 
+      state.galeriaConstructor = [];
+      const inpGalFiles = document.getElementById("prodGaleriaFiles");
+      if (inpGalFiles) inpGalFiles.value = "";
+
       document.getElementById("prodPrecioUsd").value = "";
       document.getElementById("prodPromoUsd").value = "";
       document.getElementById("prodCostoUsd").value = "";
@@ -4568,7 +4949,7 @@
       document.getElementById("prodImagenUrl2").value = "";
       document.getElementById("prodImagenUrl3").value = "";
       document.getElementById("prodFotoFile").value = "";
-      cargarImagenEnEditorLinkedIn("", true);
+      seleccionarFotoPrincipalEnEditor("");
       actualizarVistaPreviaTextos();
     }
 
@@ -4593,7 +4974,12 @@
       const opcionesFinal = nombresColores.join(", ");
       const imagenPrincipalInput = document.getElementById("prodImagenUrl").value.trim();
       const primeraFotoColor = state.coloresConstructor.find(c => c.foto && String(c.foto).trim());
-      const imagenPrincipalFinal = imagenPrincipalInput || (primeraFotoColor ? String(primeraFotoColor.foto).trim() : "");
+      const primeraFotoGal = state.galeriaConstructor.find(u => u && String(u).trim());
+      const imagenPrincipalFinal = imagenPrincipalInput || (primeraFotoColor ? String(primeraFotoColor.foto).trim() : "") || (primeraFotoGal || "");
+
+      const galeriaLimpia = state.galeriaConstructor
+        .map(u => String(u || "").trim())
+        .filter(u => u && u !== imagenPrincipalFinal);
 
       const prod = {
         id: idVal,
@@ -4608,8 +4994,9 @@
         costo_unitario_usd: parseFloat(document.getElementById("prodCostoUsd").value) || 0,
         stock: parseInt(document.getElementById("prodStock").value, 10) || 0,
         imagen_url: imagenPrincipalFinal,
-        imagen_url2: document.getElementById("prodImagenUrl2").value.trim() || "",
-        imagen_url3: document.getElementById("prodImagenUrl3").value.trim() || "",
+        imagen_url2: "",
+        imagen_url3: "",
+        galeria: galeriaLimpia,
         activo: existente ? (String(existente.activo).toUpperCase() !== "FALSE") : true
       };
 
@@ -4969,6 +5356,11 @@
           if (el && el.classList.contains("open")) cerrarModal(id);
         });
       }
+      const lb = document.getElementById("modalLightbox");
+      if (lb && lb.classList.contains("open")) {
+        if (e.key === "ArrowRight") moverGaleriaLightbox(1);
+        if (e.key === "ArrowLeft") moverGaleriaLightbox(-1);
+      }
     });
 
     ["cliNombreEnvio", "cliApellidoEnvio", "cliTelefonoEnvio", "cliRecibeDelivery"].forEach(id => {
@@ -4981,7 +5373,10 @@
     });
 
     initLinkedInDragInteractions();
+    initLightboxSwipe();
     renderColoresConstructor();
+    renderGaleriaConstructor();
+    actualizarEtiquetaTargetRecorte();
     iniciarMarcaAguaEscritura();
     cargarDatosIniciales();
   </script>

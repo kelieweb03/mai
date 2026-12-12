@@ -105,7 +105,11 @@
       display: block; margin: 0 auto;
     }
     @media (max-width: 600px) {
-      .portada-box img { max-height: 150px; }
+      .portada-box img {
+        height: 155px;
+        object-fit: cover;
+        object-position: center;
+      }
     }
 
     .entregas-card, .controls-bar {

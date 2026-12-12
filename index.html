@@ -362,6 +362,12 @@
       overflow-x: auto; scroll-snap-type: x mandatory;
       scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
+      cursor: grab;
+    }
+    .lb-track.dragging {
+      cursor: grabbing;
+      scroll-snap-type: none;
+      scroll-behavior: auto;
     }
     .lb-track::-webkit-scrollbar { display: none; }
     .lb-slide {
@@ -1016,8 +1022,8 @@
                 <small style="color: var(--texto-suave);" id="prodCostoHint">Privado: se usa para calcular inversión y ganancia neta.</small>
               </div>
               <div class="field">
-                <label>Stock Total (al aumentar suma un nuevo lote)</label>
-                <input type="number" step="1" id="prodStock" value="5" oninput="actualizarVistaPreviaTextos()" />
+                <label>Stock Total * (al aumentar suma un nuevo lote)</label>
+                <input type="number" step="1" min="0" id="prodStock" placeholder="Ej. 10" oninput="actualizarVistaPreviaTextos()" />
               </div>
               <div class="field" style="grid-column: 1 / -1;">
                 <label>Foto Principal del Producto (Subir nueva o pegar URL existente)</label>
@@ -1301,7 +1307,7 @@
     </div>
   </div>
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwXbRMj0vgA-cx691fO02yxGJhK6F_gy6nV-hWBi-Eim26iskMWy2eIkZnR7zFrrThF/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwZQiLTjP4bOAzbsfM7mLmxPCTYbs6AdUs2Yb4K4m1jL5s-nymBpeMvdPHJNwOXoto/exec";
 
     const DEFAULT_WHATSAPP = "584123868391";
     const DEFAULT_INSTAGRAM = "https://www.instagram.com/kelie_beautyve/";
@@ -3001,6 +3007,48 @@
           }
         }, 80);
       }, { passive: true });
+
+      // Arrastre con mouse en escritorio
+      let isDown = false;
+      let startX = 0;
+      let startScrollLeft = 0;
+
+      track.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "mouse" || e.button !== 0) return;
+        if (!state.lightboxGaleria || state.lightboxGaleria.length <= 1) return;
+        isDown = true;
+        startX = e.clientX;
+        startScrollLeft = track.scrollLeft;
+        track.classList.add("dragging");
+        try { track.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      track.addEventListener("pointermove", (e) => {
+        if (!isDown) return;
+        const dx = e.clientX - startX;
+        track.scrollLeft = startScrollLeft - dx;
+      });
+
+      const endDrag = (e) => {
+        if (!isDown) return;
+        isDown = false;
+        track.classList.remove("dragging");
+        try { track.releasePointerCapture(e.pointerId); } catch (_) {}
+        const w = track.clientWidth || 1;
+        const dx = e.clientX - startX;
+        let targetIdx = state.lightboxIdx;
+        if (Math.abs(dx) > 40) {
+          targetIdx = dx < 0
+            ? Math.min(state.lightboxGaleria.length - 1, state.lightboxIdx + 1)
+            : Math.max(0, state.lightboxIdx - 1);
+        } else {
+          targetIdx = Math.round(track.scrollLeft / w);
+        }
+        seleccionarFotoGaleriaLightbox(targetIdx);
+      };
+
+      track.addEventListener("pointerup", endDrag);
+      track.addEventListener("pointercancel", endDrag);
     }
 
     function abrirLightboxProducto(prodId, mantenerSeleccion = false) {
@@ -4944,7 +4992,7 @@
       document.getElementById("prodPromoUsd").value = "";
       document.getElementById("prodCostoUsd").value = "";
       document.getElementById("prodCostoHint").textContent = "Privado: se usa para calcular inversión y ganancia neta.";
-      document.getElementById("prodStock").value = "5";
+      document.getElementById("prodStock").value = "";
       document.getElementById("prodImagenUrl").value = "";
       document.getElementById("prodImagenUrl2").value = "";
       document.getElementById("prodImagenUrl3").value = "";
@@ -4956,6 +5004,15 @@
     async function guardarProductoAdmin() {
       const msg = document.getElementById("msgAdminProd");
       msg.className = "status-msg";
+
+      const stockRaw = document.getElementById("prodStock").value.trim();
+      const stockVal = parseInt(stockRaw, 10);
+      if (stockRaw === "" || isNaN(stockVal) || stockVal < 0) {
+        msg.className = "status-msg err";
+        msg.textContent = "Debes llenar el campo de Stock Total para guardar el producto.";
+        document.getElementById("prodStock").focus();
+        return;
+      }
 
       const idVal = document.getElementById("prodId").value.trim();
       const existente = idVal ? state.productos.find(item => String(item.id) === String(idVal)) : null;
@@ -4992,7 +5049,7 @@
         precio_usd: parseFloat(document.getElementById("prodPrecioUsd").value),
         promo_divisas_usd: parseFloat(document.getElementById("prodPromoUsd").value) || 0,
         costo_unitario_usd: parseFloat(document.getElementById("prodCostoUsd").value) || 0,
-        stock: parseInt(document.getElementById("prodStock").value, 10) || 0,
+        stock: stockVal,
         imagen_url: imagenPrincipalFinal,
         imagen_url2: "",
         imagen_url3: "",

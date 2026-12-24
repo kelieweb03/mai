@@ -32,9 +32,9 @@
     .btn-wa-status{background:#E8F8EE;color:#128C43;border:1px solid #B7E8CA}.btn-wa-status:hover{background:#D4F3DF}
     .container{max-width:1180px;margin:18px auto;padding:0 16px}
     .banner-pausa{background:#FFF3CD;border:1px solid #F2D388;color:#6B4E00;padding:14px 16px;border-radius:14px;margin-bottom:16px;font-weight:600;display:none}
-    .portada-box{width:100%;border-radius:16px;overflow:hidden;margin-bottom:16px;border:1px solid var(--borde);background:#FAF6F2;display:none}
-    .portada-box img{width:100%;max-height:240px;object-fit:contain;display:block;margin:0 auto}
-    @media(max-width:600px){.portada-box img{height:155px;object-fit:cover;object-position:center}}
+    .portada-box{width:100%;height:240px;border-radius:16px;overflow:hidden;margin-bottom:16px;border:1px solid var(--borde);background:#FAF6F2;display:block}
+    .portada-box img{width:100%;height:100%;object-fit:contain;display:block;margin:0 auto}
+    @media(max-width:600px){.portada-box{height:155px}.portada-box img{object-fit:cover;object-position:center}}
     .entregas-card,.controls-bar,.footer-contact-card{background:var(--blanco);border:1px solid var(--borde);border-radius:16px;box-shadow:0 4px 14px rgba(35,30,51,.05)}
     .entregas-card,.controls-bar{margin-bottom:16px}
     .entregas-card{padding:16px 18px;text-align:center}
@@ -282,7 +282,7 @@
 
   <main class="container">
     <div class="banner-pausa" id="bannerPausa">La tienda se encuentra temporalmente pausada. Puedes explorar el catálogo o escribirnos por WhatsApp.</div>
-    <div class="portada-box" id="portadaBox"><img id="portadaImg" src="" alt="Portada Kelié Lenses Beauty" width="1180" height="240" decoding="async" /></div>
+    <div class="portada-box" id="portadaBox"><img id="portadaImg" src="" alt="Portada Kelié Lenses Beauty" width="1180" height="240" fetchpriority="high" decoding="async" /></div>
 
     <section class="controls-bar">
       <input type="text" id="searchInput" class="search-input" aria-label="Buscar productos" placeholder="Buscar lentes de contacto, maquillaje, labiales, skincare, accesorios..." oninput="renderCatalogo()" />
@@ -843,7 +843,7 @@
     const $ = id => document.getElementById(id);
     const apiGet = async q => (await fetch(`${API_URL}?${q}&_t=${Date.now()}`, { cache: "no-store" })).json();
     const apiPost = async payload => (await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) })).json();
-    function imgUrl(u, w = 480) {
+    function imgUrl(u, w = 320) {
       const s = String(u || "").trim();
       if (!s) return "";
       if (/^https?:\/\/lh3\.googleusercontent\.com\/d\/[^=?#]+$/i.test(s)) return `${s}=w${w}-rw`;
@@ -1235,7 +1235,7 @@
       $("brandSub").textContent = String(state.config.subtitulo_tienda || "Lentes de Contacto & Maquillaje · Caracas, Venezuela").trim();
       if ($("entregasLineaPublica")) $("entregasLineaPublica").textContent = limpiarSimboloAmpersand(state.config.entregas_linea || DEFAULT_ENTREGAS_LINEA);
       $("tasaPill").textContent = `BCV: ${formatearBs(state.config.tasa_bcv)}`;
-      $("brandLogo").innerHTML = state.config.logo_url ? `<img src="${escapeHtml(imgUrl(state.config.logo_url, 320))}" alt="${escapeHtml(tienda)}" width="120" height="40" decoding="async" />` : "KL";
+      $("brandLogo").innerHTML = state.config.logo_url ? `<img src="${escapeHtml(imgUrl(state.config.logo_url, 120))}" alt="${escapeHtml(tienda)}" width="120" height="40" decoding="async" />` : "KL";
       if (state.config.portada_url) { $("portadaImg").src = imgUrl(state.config.portada_url, 1400); $("portadaBox").style.display = "block"; }
       else $("portadaBox").style.display = "none";
       const waNum = (state.config.whatsapp_numero || DEFAULT_WHATSAPP).replace(/\D/g, "") || DEFAULT_WHATSAPP, waHref = `https://wa.me/${waNum}`;
@@ -1269,7 +1269,7 @@
         const precioUsd = Number(p.precio_usd) || 0, promoUsd = Number(p.promo_divisas_usd) || 0;
         const btnLabel = pausada ? "Tienda Pausada" : (agotado ? "Agotado" : (tieneColores ? "Elegir color" : "Agregar al carrito"));
         const btnAction = tieneColores ? `abrirLightboxProducto('${escapeHtml(p.id)}')` : `agregarAlCarrito('${escapeHtml(p.id)}')`;
-        return `<article class="card"><div><div class="card-img clickable" onclick="abrirLightboxProducto('${escapeHtml(p.id)}')">${foto ? `<img id="card-img-${escapeHtml(p.id)}" src="${escapeHtml(imgUrl(foto, 480))}" alt="${escapeHtml(limpiarSimboloAmpersand(p.nombre))}" width="480" height="640" loading="lazy" decoding="async" />` : `<span style="color:var(--texto-suave);font-size:12px;">Sin imagen</span>`}<span class="card-badge">${escapeHtml(limpiarSimboloAmpersand(p.categoria || "Catálogo"))}</span>${galeria.length > 1 ? `<span class="card-gallery-count">📷 ${galeria.length}</span>` : ""}</div><div class="card-body"><div class="card-title" style="cursor:pointer;" onclick="abrirLightboxProducto('${escapeHtml(p.id)}')">${escapeHtml(limpiarSimboloAmpersand(p.nombre))}</div><div class="card-var">${escapeHtml(limpiarSimboloAmpersand(p.detalle || ""))}</div><div class="price-box"><div class="price-usd">${formatearUsd(precioUsd)}</div>${promoUsd > 0 ? `<div class="price-promo">Promo Divisas: ${formatearUsd(promoUsd)}</div>` : ""}<div class="price-bs">${formatearBs(precioUsd * tasa)}</div></div></div></div><div class="card-footer"><div class="stock-txt ${agotado ? "stock-out" : ""}">${agotado ? "Sin stock disponible" : `Disponible (${stockTotal} en stock)`}</div><button class="btn btn-primary" id="card-btn-add-${escapeHtml(p.id)}" style="width:100%;" ${agotado || pausada ? "disabled" : ""} onclick="${btnAction}">${btnLabel}</button></div></article>`;
+        return `<article class="card"><div><div class="card-img clickable" onclick="abrirLightboxProducto('${escapeHtml(p.id)}')">${foto ? `<img id="card-img-${escapeHtml(p.id)}" src="${escapeHtml(imgUrl(foto, 320))}" alt="${escapeHtml(limpiarSimboloAmpersand(p.nombre))}" width="320" height="427" loading="lazy" decoding="async" />` : `<span style="color:var(--texto-suave);font-size:12px;">Sin imagen</span>`}<span class="card-badge">${escapeHtml(limpiarSimboloAmpersand(p.categoria || "Catálogo"))}</span>${galeria.length > 1 ? `<span class="card-gallery-count">📷 ${galeria.length}</span>` : ""}</div><div class="card-body"><div class="card-title" style="cursor:pointer;" onclick="abrirLightboxProducto('${escapeHtml(p.id)}')">${escapeHtml(limpiarSimboloAmpersand(p.nombre))}</div><div class="card-var">${escapeHtml(limpiarSimboloAmpersand(p.detalle || ""))}</div><div class="price-box"><div class="price-usd">${formatearUsd(precioUsd)}</div>${promoUsd > 0 ? `<div class="price-promo">Promo Divisas: ${formatearUsd(promoUsd)}</div>` : ""}<div class="price-bs">${formatearBs(precioUsd * tasa)}</div></div></div></div><div class="card-footer"><div class="stock-txt ${agotado ? "stock-out" : ""}">${agotado ? "Sin stock disponible" : `Disponible (${stockTotal} en stock)`}</div><button class="btn btn-primary" id="card-btn-add-${escapeHtml(p.id)}" style="width:100%;" ${agotado || pausada ? "disabled" : ""} onclick="${btnAction}">${btnLabel}</button></div></article>`;
       }).join("");
     }
 
@@ -1522,6 +1522,7 @@
       } catch (err) { box.innerHTML = `<div class="status-msg err" style="display:block;">${escapeHtml(err.message)}</div>`; }
       finally { if (btn) btn.disabled = false; }
     }
+
     /* ==================== CATEGORÍAS, GALERÍA Y COLORES (ADMIN) ==================== */
     function renderSelectCategoriasAdmin(selAct) {
       const sel = $("prodCategoria"); if (!sel) return;
@@ -1905,7 +1906,7 @@
 
     function previsualizarLogoAdmin(url) {
       const clean = String(url || "").trim();
-      $("brandLogo").innerHTML = clean ? `<img src="${escapeHtml(imgUrl(clean, 320))}" alt="Kelié Lenses Beauty" width="120" height="40" decoding="async" />` : "KL";
+      $("brandLogo").innerHTML = clean ? `<img src="${escapeHtml(imgUrl(clean, 120))}" alt="Kelié Lenses Beauty" width="120" height="40" decoding="async" />` : "KL";
     }
 
     function cambiarTabAdmin(tabId, btnEl) {
